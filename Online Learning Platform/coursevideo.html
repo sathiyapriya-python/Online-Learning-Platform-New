@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <style>
+      body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+    }
+
+    /* Navbar */
+    header {
+      background: white;
+      color:black;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    header input {
+      padding: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    header .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header button {
+      background: #007bff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      color: #fff;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+
+    header button:hover {
+      background: #007bff;
+    }
+
+    .course-container {
+  max-width: 700px; /* Bigger video */
+  margin: 40px auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+.course-container video {
+  width: 100%; /* Full width of container */
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.course-container h2,
+.course-container p {
+  margin: 5px 0;
+  text-align: center;
+}
+
+.progress-wrapper {
+  width: 100%;  /* Same width as video */
+  height: 14px;
+  background: #eee;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 15px auto;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4CAF50, #81C784);
+  transition: width 0.2s;
+}
+
+#progressText {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #333;
+  text-align: center;
+}
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+  <header>
+    <div >VTS LearnHub</div>
+    <div class="nav-actions">
+      <span id="welcomeUser"></span>
+      <button onclick="goHome()">🏠 Home</button>
+      <button onclick="logout()">🚪 Logout</button>
+    </div>
+  </header>
+  <div class="course-container">
+    <video id="videoPlayer" controls></video>
+    <h2 id="courseTitle"></h2>
+    <p id="courseInstructor"></p>
+
+    <!-- Progress bar -->
+    <div class="progress-wrapper">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  
+    <div id="progressText"></div>
+    <div id="certificateSection" style="display:none; margin-top: 20px;">
+  <button id="downloadCertificateBtn">🎓 Download Certificate</button>
+</div>
+  </div>
+  
+    
+   <script>
+
+// Show logged-in user in navbar
+const loggedInUser = localStorage.getItem("loggedInUser");
+let progress = {};
+if (loggedInUser) {
+  document.getElementById("welcomeUser").textContent = "👤 " + loggedInUser;
+} else {
+  window.location.href = "login.html"; 
+}
+
+//  Home & Logout
+function goHome() {
+  window.location.href = "index.html";
+}
+function logout() {
+  localStorage.removeItem("loggedInUser");
+  window.location.href = "index.html";
+}
+
+// Load selected course
+const course = JSON.parse(localStorage.getItem("selectedCourse"));
+if (course) {
+  document.getElementById("courseTitle").textContent = course.title;
+  document.getElementById("courseInstructor").textContent = "By " + course.instructor;
+
+  let video = document.getElementById("videoPlayer");
+  video.src = course.video;
+
+  const progressBar = document.getElementById("progressBar");
+  const progressText = document.getElementById("progressText");
+
+  // ✅ User-specific storage key
+  const storageKey = `courseProgress_${loggedInUser}`;
+   progress = JSON.parse(localStorage.getItem(storageKey)) || {};
+
+  // ✅ If user already has progress → restore it
+  if (progress[course.id] && progress[course.id] !== "completed") {
+    let savedPercent = parseFloat(progress[course.id]);
+    if (!isNaN(savedPercent)) {
+      progressBar.style.width = savedPercent + "%";
+      progressText.textContent = "Progress: " + Math.floor(savedPercent) + "%";
+    }
+  }
+  if (progress[course.id] === "completed") {
+    progressBar.style.width = "100%";
+    progressText.textContent = "✅ Completed";
+  }
+
+  // ✅ Track progress %
+  video.addEventListener("timeupdate", () => {
+    const percent = (video.currentTime / video.duration) * 100;
+    progressBar.style.width = percent + "%";
+    progressText.textContent = "Progress: " + Math.floor(percent) + "%";
+
+    // Save live progress (not completed yet)
+    if (percent < 100) {
+      progress[course.id] = percent.toFixed(2);
+      localStorage.setItem(storageKey, JSON.stringify(progress));
+    }
+  });
+
+  // ✅ When finished → mark completed + unlock next
+  video.addEventListener("ended", () => {
+    progressText.textContent = "✅ Completed";
+    progress[course.id] = "completed";
+
+    // Unlock next
+    const nextCourseId = parseInt(course.id) + 1;
+    if (!progress[nextCourseId]) {
+      progress[nextCourseId] = "not-started";
+    }
+
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+
+    // Back to home after 1.5s
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 1500);
+  });
+
+} else {
+  document.body.innerHTML = "<p>No course selected!</p>";
+}
+// Show certificate button if course completed
+function showCertificateButton() {
+  document.getElementById("certificateSection").style.display = "block";
+}
+
+// Check if course already completed on load
+if (progress[course.id] === "completed") {
+  showCertificateButton();
+}
+
+// Add certificate download functionality
+// document.getElementById("downloadCertificateBtn").addEventListener("click", function() {
+//   const userName = loggedInUser || "User Name";
+//   const companyName = localStorage.getItem("companyName") || "Your Company";
+
+//   // Create certificate canvas
+//   const canvas = document.createElement("canvas");
+//   canvas.width = 800;
+//   canvas.height = 600;
+//   const ctx = canvas.getContext("2d");
+
+//   // Background
+//   ctx.fillStyle = "#f9f9f9";
+//   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+//   // Title
+//   ctx.fillStyle = "#333";
+//   ctx.font = "40px Arial";
+//   ctx.textAlign = "center";
+//   ctx.fillText("Certificate of Completion", canvas.width / 2, 150);
+
+//   // User & company
+//   ctx.font = "30px Arial";
+//   ctx.fillText(userName, canvas.width / 2, 300);
+//   ctx.font = "20px Arial";
+//   ctx.fillText(`has successfully completed the course`, canvas.width / 2, 350);
+//   ctx.fillText(`Company: ${companyName}`, canvas.width / 2, 400);
+//   ctx.fillText(`Course: ${course.title}`, canvas.width / 2, 450);
+
+//   // Download certificate
+//   const link = document.createElement("a");
+//   link.download = `${course.title}_Certificate.png`;
+//   link.href = canvas.toDataURL();
+//   link.click();
+
+//   // Optional: navigate to confirmation page
+//   // window.location.href = "certificate-confirmation.html";
+// });
+
+// // Show certificate button when video ends
+// video.addEventListener("ended", () => {
+//   showCertificateButton();
+// });
+document.getElementById("downloadCertificateBtn").addEventListener("click", function() {
+  const userName = localStorage.getItem("loggedInUser") || "User Name";
+  const companyName = "VTS Learn Hub"; // Or dynamic if stored
+  const courseData = localStorage.getItem("selectedCourse");
+   const course = JSON.parse(courseData); 
+//   if (courseData) {
+//     // Parse it into an object
+//     const course = JSON.parse(courseData);    
+    
+// } else {
+    
+// }
+  //const courseTitle = localStorage.getItem("title") || "Course Title";
+  const completionDate = new Date().toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' });
+
+  // Canvas
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 900;
+  const ctx = canvas.getContext("2d");
+
+  // Background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Blue and orange curves (simple approximation)
+  ctx.fillStyle = "#2c3e95"; // blue
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.lineTo(canvas.width*0.8,0);
+  ctx.lineTo(canvas.width*0.6, canvas.height);
+  ctx.lineTo(0, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#f7941d"; // orange
+  ctx.beginPath();
+  ctx.moveTo(canvas.width*0.8,0);
+  ctx.lineTo(canvas.width,0);
+  ctx.lineTo(canvas.width, canvas.height);
+  ctx.lineTo(canvas.width*0.6, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+
+  // Text styles
+  ctx.fillStyle = "#000000";
+  ctx.font = "50px Arial";
+  ctx.textAlign = "left";
+  ctx.fillText(companyName, 50, 100);
+
+  ctx.font = "60px Arial";
+  ctx.fillText("CERTIFICATE OF COMPLETION", 50, 250);
+
+  ctx.font = "30px Arial";
+  ctx.fillText("This certificate is presented to", 50, 350);
+
+  ctx.font = "50px Arial";
+  ctx.fillText(userName, 50, 450);
+
+  ctx.font = "25px Arial";
+  ctx.fillText(`for successfully completing the course`, 50, 520);
+  ctx.fillText(`"${course.title}"`, 50, 560);
+  ctx.fillText(`Presented on ${completionDate}`, 50, 620);
+
+  ctx.font = "30px Arial";
+  ctx.fillText("__________________", 50, 800);
+  ctx.fillText("Project Trainer", 50, 840);
+
+  // Download
+  const link = document.createElement("a");
+  link.download = `${course.title}_Certificate.png`;
+  link.href = canvas.toDataURL();
+  link.click();
+});
+   
+</script>
+</body>
+</html>

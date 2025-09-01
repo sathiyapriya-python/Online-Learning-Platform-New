@@ -1,0 +1,118 @@
+ body {
+      background-color: white;
+      color: black;
+      font-family: Arial, sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Dark Mode */
+    body.dark {
+      background-color: #121212;
+      color: #f1f1f1;
+    }
+
+    /* Button Styling */
+    #toggleBtn {
+      padding: 10px 20px;
+      margin: 20px;
+      border: none;
+      border-radius: 5px;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* ==== NAVIGATION ==== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+   
+    header input {
+      padding: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    header select, header button {
+      margin-left: 10px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    /* ==== COURSE GRID ==== */
+    .course-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .course-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .course-card:hover {
+      transform: scale(1.02);
+    }
+    .course-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    .course-info {
+      padding: 15px;
+    }
+    .course-info h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .course-info p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+    .stars {
+      color: gold;
+    }
+   
+    .enroll-btn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .course {
+      margin: 15px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .status {
+      font-weight: bold;
+    }
+    .locked {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* ==== RESPONSIVE ==== */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      header input, header select {
+        margin-top: 5px;
+      }
+    }

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+     <!-- ==== NAVIGATION BAR ==== -->
+  <header>
+    <div class="logo">VTS LearnHub</div>
+    <input type="text" id="searchBar" placeholder="Search courses...">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="Tech">Tech</option>
+      <option value="Design">Design</option>
+    </select>
+    <select id="levelFilter">
+      <option value="all">All Levels</option>
+      <option value="Beginner">Beginner</option>
+      <option value="Intermediate">Intermediate</option>
+    </select>
+    <select id="priceFilter">
+      <option value="all">All</option>
+      <option value="Free">Free</option>
+      <option value="Paid">Paid</option>
+    </select>
+    <button id="toggleBtn">🌙 Dark Mode</button>
+    <button ><a href="login.html">Login/Register</a></button>
+    <button onclick="goToCart()">🛒 Cart</button>
+  </header>
+
+  <!-- ==== COURSE CARDS ==== -->
+  <div class="course-container" id="courseContainer"></div>
+  <script src="js/script.js"></script>
+</body>
+</html>
